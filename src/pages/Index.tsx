@@ -5,12 +5,10 @@ import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Cpu, Monitor, Keyboard, HardDrive, Laptop, Smartphone } from "lucide-react";
 import { useState } from "react";
-import gpuImage from "@/assets/gpu-rtx.jpg";
-import cpuImage from "@/assets/cpu-amd.jpg";
-import ramImage from "@/assets/ram-rgb.jpg";
-import ssdImage from "@/assets/ssd-nvme.jpg";
-import monitorImage from "@/assets/gaming-monitor.jpg";
-import mouseImage from "@/assets/gaming-mouse.jpg";
+import { products } from "@/lib/products";
+import laptopImage from "@/assets/gaming-laptop.jpg";
+import desktopImage from "@/assets/gaming-desktop.jpg";
+import macbookImage from "@/assets/macbook-pro.jpg";
 
 const Index = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -18,27 +16,33 @@ const Index = () => {
   const heroSlides = [
     {
       title: "Gaming Laptops on Sale",
-      subtitle: "Up to $500 off select models",
-      price: "$1,099.99",
-      originalPrice: "$1,699.99",
+      subtitle: "ASUS ROG Strix G16 - Up to $300 off",
+      price: "$1,899.99",
+      originalPrice: "$2,199.99",
       cta: "Shop Now",
       bgColor: "from-blue-600 to-purple-700",
+      image: laptopImage,
+      link: "/product/11",
     },
     {
-      title: "Build Your Dream PC",
-      subtitle: "Premium components at unbeatable prices",
-      price: "$749.99",
-      originalPrice: "$999.99",
-      cta: "View Deals",
-      bgColor: "from-green-600 to-teal-700",
+      title: "Custom Gaming Desktop",
+      subtitle: "RTX 4090 Build - Ultimate Performance",
+      price: "$3,299.99",
+      originalPrice: "$3,799.99",
+      cta: "View Build",
+      bgColor: "from-red-600 to-orange-700",
+      image: desktopImage,
+      link: "/product/12",
     },
     {
-      title: "Apple Products",
-      subtitle: "Latest MacBooks, iPads, and more",
-      price: "From $999",
+      title: "MacBook Pro M3 Max",
+      subtitle: "The most powerful MacBook ever",
+      price: "$3,499.99",
       originalPrice: "",
       cta: "Explore Apple",
       bgColor: "from-gray-700 to-gray-900",
+      image: macbookImage,
+      link: "/product/9",
     },
   ];
 
@@ -51,64 +55,7 @@ const Index = () => {
     { name: "Mobile", icon: Smartphone, link: "/apple" },
   ];
 
-  const featuredProducts = [
-    {
-      id: "1",
-      name: "ASUS ROG Strix GeForce RTX 4070 Ti Graphics Card",
-      price: 799.99,
-      originalPrice: 899.99,
-      rating: 4.5,
-      reviews: 128,
-      image: gpuImage,
-      badge: "HOT DEAL",
-    },
-    {
-      id: "2",
-      name: "AMD Ryzen 9 7950X 16-Core Processor",
-      price: 549.99,
-      originalPrice: 699.99,
-      rating: 5,
-      reviews: 89,
-      image: cpuImage,
-      badge: "SAVE $150",
-    },
-    {
-      id: "3",
-      name: "Samsung 980 PRO 2TB NVMe M.2 SSD",
-      price: 189.99,
-      originalPrice: 249.99,
-      rating: 4.8,
-      reviews: 342,
-      image: ssdImage,
-    },
-    {
-      id: "4",
-      name: "Corsair Vengeance RGB 32GB DDR5 RAM",
-      price: 139.99,
-      originalPrice: 179.99,
-      rating: 4.6,
-      reviews: 203,
-      image: ramImage,
-    },
-    {
-      id: "5",
-      name: "LG 27 4K UHD Gaming Monitor",
-      price: 449.99,
-      originalPrice: 599.99,
-      rating: 4.7,
-      reviews: 156,
-      image: monitorImage,
-      badge: "MEMBER DEAL",
-    },
-    {
-      id: "6",
-      name: "Logitech G Pro X Superlight Gaming Mouse",
-      price: 129.99,
-      rating: 4.9,
-      reviews: 421,
-      image: mouseImage,
-    },
-  ];
+  const featuredProducts = products.slice(0, 6);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
@@ -131,20 +78,48 @@ const Index = () => {
               index === currentSlide ? "translate-x-0" : index < currentSlide ? "-translate-x-full" : "translate-x-full"
             }`}
           >
-            <div className={`h-full bg-gradient-to-r ${slide.bgColor} flex items-center justify-center text-white`}>
-              <div className="container mx-auto px-4">
-                <div className="max-w-2xl">
-                  <h1 className="text-5xl font-bold mb-4">{slide.title}</h1>
-                  <p className="text-2xl mb-6">{slide.subtitle}</p>
-                  <div className="flex items-baseline gap-4 mb-8">
-                    <span className="text-4xl font-bold">{slide.price}</span>
-                    {slide.originalPrice && (
-                      <span className="text-2xl line-through opacity-70">{slide.originalPrice}</span>
-                    )}
+            <div className={`h-full bg-gradient-to-r ${slide.bgColor} flex items-center justify-center text-white relative overflow-hidden`}>
+              {/* Background Image */}
+              <div className="absolute inset-0 opacity-20">
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              
+              <div className="container mx-auto px-4 relative z-10">
+                <div className="grid lg:grid-cols-2 gap-8 items-center">
+                  {/* Text Content */}
+                  <div className="max-w-2xl">
+                    <h1 className="text-5xl font-bold mb-4">{slide.title}</h1>
+                    <p className="text-2xl mb-6">{slide.subtitle}</p>
+                    <div className="flex items-baseline gap-4 mb-8">
+                      <span className="text-4xl font-bold">{slide.price}</span>
+                      {slide.originalPrice && (
+                        <span className="text-2xl line-through opacity-70">{slide.originalPrice}</span>
+                      )}
+                    </div>
+                    <Link to={slide.link}>
+                      <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8" data-testid={`button-hero-cta-${index}`}>
+                        {slide.cta}
+                      </Button>
+                    </Link>
                   </div>
-                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8">
-                    {slide.cta}
-                  </Button>
+                  
+                  {/* Product Image */}
+                  <div className="hidden lg:flex justify-center items-center">
+                    <div className="relative w-full max-w-md">
+                      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 shadow-2xl">
+                        <img
+                          src={slide.image}
+                          alt={slide.title}
+                          className="w-full h-auto object-contain rounded-lg"
+                          data-testid={`img-hero-product-${index}`}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

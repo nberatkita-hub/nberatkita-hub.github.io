@@ -2,45 +2,50 @@ import { useParams, Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Star, Heart, Share2, Truck, Shield, RotateCcw } from "lucide-react";
+import { Star, Heart, Share2, Truck, Shield, RotateCcw, ShoppingCart, Minus, Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import gpuImage from "@/assets/gpu-rtx.jpg";
+import { getProductById } from "@/lib/products";
+import { useCart } from "@/contexts/CartContext";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const ProductDetail = () => {
   const { id } = useParams();
+  const product = getProductById(id || "");
+  const { addToCart } = useCart();
+  const { toast } = useToast();
+  const [quantity, setQuantity] = useState(1);
 
-  // Sample product data
-  const product = {
-    id,
-    name: "ASUS ROG Strix GeForce RTX 4070 Ti Gaming Graphics Card",
-    price: 799.99,
-    originalPrice: 899.99,
-    rating: 4.8,
-    reviews: 342,
-    image: gpuImage,
-    inStock: true,
-    description:
-      "The ASUS ROG Strix GeForce RTX 4070 Ti is built to dominate 1440p gaming with cutting-edge performance powered by the NVIDIA Ada Lovelace architecture. Features 12GB of GDDR6X memory, advanced cooling, and stunning RGB lighting.",
-    features: [
-      "NVIDIA Ada Lovelace Architecture",
-      "12GB GDDR6X Memory",
-      "2.61 GHz Boost Clock",
-      "Axial-tech Fan Design",
-      "0dB Technology",
-      "2.9-Slot Design",
-      "RGB Lighting",
-      "Metal Backplate",
-    ],
-    specs: {
-      "Graphics Engine": "NVIDIA GeForce RTX 4070 Ti",
-      "Bus Standard": "PCI Express 4.0",
-      "Memory": "12GB GDDR6X",
-      "Memory Interface": "192-bit",
-      "Boost Clock": "2610 MHz",
-      "Outputs": "3x DisplayPort 1.4a, 2x HDMI 2.1a",
-      "Power Connectors": "1x 16-pin",
-      "Recommended PSU": "750W",
-    },
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-20 text-center">
+          <h1 className="text-4xl font-bold mb-4">Product Not Found</h1>
+          <p className="text-xl text-muted-foreground mb-8">
+            Sorry, we couldn't find the product you're looking for.
+          </p>
+          <Link to="/products">
+            <Button size="lg" className="bg-accent hover:bg-accent/90">
+              Browse Products
+            </Button>
+          </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const handleAddToCart = () => {
+    addToCart(product, quantity);
+  };
+
+  const handleBuyNow = () => {
+    addToCart(product, quantity);
+    toast({
+      title: "Redirecting to checkout...",
+      description: "Your item has been added to cart",
+    });
   };
 
   return (
@@ -54,23 +59,35 @@ const ProductDetail = () => {
             Home
           </Link>
           <span>/</span>
-          <Link to="/pc-parts" className="hover:text-accent">
-            PC Parts
+          <Link to="/products" className="hover:text-accent">
+            Products
           </Link>
           <span>/</span>
-          <span className="text-foreground">Graphics Cards</span>
+          <span className="text-foreground">{product.category}</span>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12 mb-12">
           {/* Image Gallery */}
           <div>
             <div className="aspect-square bg-muted rounded-lg mb-4 overflow-hidden">
-              <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-full h-full object-cover"
+                data-testid="img-product-detail"
+              />
             </div>
             <div className="grid grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="aspect-square bg-muted rounded-lg cursor-pointer border-2 border-transparent hover:border-accent transition-colors overflow-hidden">
-                  <img src={product.image} alt={`View ${i}`} className="w-full h-full object-cover" />
+                <div
+                  key={i}
+                  className="aspect-square bg-muted rounded-lg cursor-pointer border-2 border-transparent hover:border-accent transition-colors overflow-hidden"
+                >
+                  <img
+                    src={product.image}
+                    alt={`View ${i}`}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               ))}
             </div>
@@ -78,7 +95,9 @@ const ProductDetail = () => {
 
           {/* Product Info */}
           <div>
-            <h1 className="text-4xl font-bold mb-4">{product.name}</h1>
+            <h1 className="text-4xl font-bold mb-4" data-testid="text-product-title">
+              {product.name}
+            </h1>
 
             {/* Rating */}
             <div className="flex items-center gap-4 mb-6">
@@ -92,7 +111,7 @@ const ProductDetail = () => {
                   />
                 ))}
               </div>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground" data-testid="text-rating">
                 {product.rating} ({product.reviews} reviews)
               </span>
             </div>
@@ -100,10 +119,12 @@ const ProductDetail = () => {
             {/* Price */}
             <div className="mb-6">
               <div className="flex items-baseline gap-4 mb-2">
-                <span className="text-4xl font-bold text-sale">${product.price.toFixed(2)}</span>
+                <span className="text-4xl font-bold text-sale" data-testid="text-product-price">
+                  ${product.price.toFixed(2)}
+                </span>
                 {product.originalPrice && (
                   <>
-                    <span className="text-2xl text-muted-foreground line-through">
+                    <span className="text-2xl text-muted-foreground line-through" data-testid="text-original-price">
                       ${product.originalPrice.toFixed(2)}
                     </span>
                     <span className="bg-sale text-sale-foreground px-3 py-1 rounded-full font-bold">
@@ -112,22 +133,70 @@ const ProductDetail = () => {
                   </>
                 )}
               </div>
-              <p className={`font-semibold ${product.inStock ? "text-accent" : "text-destructive"}`}>
+              <p
+                className={`font-semibold ${product.inStock ? "text-accent" : "text-destructive"}`}
+                data-testid="text-stock-status"
+              >
                 {product.inStock ? "In Stock" : "Out of Stock"}
               </p>
             </div>
 
+            {/* Quantity Selector */}
+            <div className="mb-6">
+              <label className="block text-sm font-semibold mb-2">Quantity</label>
+              <div className="flex items-center gap-2 bg-muted rounded-lg w-fit">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-10 w-10"
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  data-testid="button-decrease-quantity"
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-16 text-center font-semibold" data-testid="text-quantity">
+                  {quantity}
+                </span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-10 w-10"
+                  onClick={() => setQuantity(quantity + 1)}
+                  data-testid="button-increase-quantity"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
             {/* Actions */}
             <div className="space-y-3 mb-8">
-              <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+              <Button
+                size="lg"
+                className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
+                onClick={handleAddToCart}
+                disabled={!product.inStock}
+                data-testid="button-add-to-cart"
+              >
+                <ShoppingCart className="h-5 w-5 mr-2" />
                 Add to Cart
               </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full"
+                onClick={handleBuyNow}
+                disabled={!product.inStock}
+                data-testid="button-buy-now"
+              >
+                Buy Now
+              </Button>
               <div className="flex gap-3">
-                <Button size="lg" variant="outline" className="flex-1">
+                <Button size="lg" variant="outline" className="flex-1" data-testid="button-wishlist">
                   <Heart className="h-5 w-5 mr-2" />
                   Wishlist
                 </Button>
-                <Button size="lg" variant="outline" className="flex-1">
+                <Button size="lg" variant="outline" className="flex-1" data-testid="button-share">
                   <Share2 className="h-5 w-5 mr-2" />
                   Share
                 </Button>
@@ -147,7 +216,7 @@ const ProductDetail = () => {
                 <Shield className="h-6 w-6 text-accent flex-shrink-0" />
                 <div>
                   <p className="font-semibold">Warranty</p>
-                  <p className="text-sm text-muted-foreground">3-year manufacturer</p>
+                  <p className="text-sm text-muted-foreground">Manufacturer warranty</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -163,8 +232,8 @@ const ProductDetail = () => {
             <div>
               <h3 className="text-xl font-bold mb-4">Key Features</h3>
               <ul className="space-y-2">
-                {product.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2">
+                {product.features.map((feature, index) => (
+                  <li key={index} className="flex items-start gap-2">
                     <span className="text-accent mt-0.5">✓</span>
                     <span>{feature}</span>
                   </li>
@@ -183,7 +252,7 @@ const ProductDetail = () => {
           </TabsList>
           <TabsContent value="description" className="mt-8">
             <div className="prose max-w-none">
-              <p className="text-lg">{product.description}</p>
+              <p className="text-lg" data-testid="text-description">{product.description}</p>
             </div>
           </TabsContent>
           <TabsContent value="specs" className="mt-8">

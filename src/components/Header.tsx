@@ -2,8 +2,12 @@ import { Link } from "react-router-dom";
 import { Search, ShoppingCart, User, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCart } from "@/contexts/CartContext";
 
 const Header = () => {
+  const { getCartItemsCount } = useCart();
+  const cartCount = getCartItemsCount();
+
   return (
     <header className="sticky top-0 z-50 w-full">
       {/* Top Banner */}
@@ -30,10 +34,12 @@ const Header = () => {
                   type="search"
                   placeholder="What can we help you find?"
                   className="w-full pl-4 pr-12 py-2 rounded-md bg-white text-foreground"
+                  data-testid="input-search"
                 />
                 <Button
                   size="icon"
                   className="absolute right-0 top-0 h-full bg-accent hover:bg-accent/90 rounded-l-none"
+                  data-testid="button-search"
                 >
                   <Search className="h-4 w-4" />
                 </Button>
@@ -42,21 +48,23 @@ const Header = () => {
 
             {/* Actions */}
             <div className="flex items-center space-x-4">
-              <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover">
+              <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover" data-testid="button-stores">
                 <MapPin className="h-4 w-4 mr-2" />
                 Stores
               </Button>
-              <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover">
+              <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover" data-testid="button-signin">
                 <User className="h-4 w-4 mr-2" />
                 Sign In
               </Button>
               <Link to="/cart">
-                <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover relative">
+                <Button variant="ghost" size="sm" className="text-header-foreground hover:bg-nav-hover relative" data-testid="button-cart">
                   <ShoppingCart className="h-4 w-4 mr-2" />
                   Cart
-                  <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    0
-                  </span>
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center" data-testid="text-cart-count">
+                      {cartCount}
+                    </span>
+                  )}
                 </Button>
               </Link>
             </div>
